@@ -1,0 +1,1079 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans, system-ui, sans-serif); background: var(--color-background-tertiary); color: var(--color-text-primary); font-size: 14px; line-height: 1.5; }
+
+  .app { display: flex; min-height: 100vh; }
+
+  .sidebar { width: 220px; min-width: 220px; background: var(--color-background-primary); border-right: 0.5px solid var(--color-border-tertiary); padding: 0; display: flex; flex-direction: column; }
+  .sidebar-brand { padding: 18px 16px 14px; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .brand-name { font-size: 15px; font-weight: 500; color: var(--color-text-primary); }
+  .brand-sub { font-size: 11px; color: var(--color-text-secondary); margin-top: 2px; }
+  .nav-section { padding: 10px 0 4px; }
+  .nav-label { font-size: 10px; font-weight: 500; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.06em; padding: 0 16px 4px; }
+  .nav-item { display: flex; align-items: center; gap: 9px; padding: 7px 16px; cursor: pointer; font-size: 13px; color: var(--color-text-secondary); border-left: 2px solid transparent; transition: all 0.1s; }
+  .nav-item:hover { background: var(--color-background-secondary); color: var(--color-text-primary); }
+  .nav-item.active { color: var(--color-text-primary); border-left-color: #1D9E75; background: var(--color-background-secondary); font-weight: 500; }
+  .nav-item i { font-size: 16px; }
+
+  .main { flex: 1; min-width: 0; overflow-y: auto; }
+  .page-header { padding: 20px 24px 0; border-bottom: 0.5px solid var(--color-border-tertiary); background: var(--color-background-primary); }
+  .page-title { font-size: 18px; font-weight: 500; margin-bottom: 4px; }
+  .page-sub { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 16px; }
+  .tab-row { display: flex; gap: 0; margin-top: 4px; }
+  .tab { padding: 8px 16px; font-size: 13px; cursor: pointer; border-bottom: 2px solid transparent; color: var(--color-text-secondary); }
+  .tab:hover { color: var(--color-text-primary); }
+  .tab.active { color: #0F6E56; border-bottom-color: #1D9E75; font-weight: 500; }
+
+  .content { padding: 20px 24px; }
+
+  .metric-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+  .metric-card { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 14px 16px; }
+  .metric-label { font-size: 11px; color: var(--color-text-secondary); margin-bottom: 6px; }
+  .metric-value { font-size: 22px; font-weight: 500; }
+  .metric-change { font-size: 11px; margin-top: 3px; }
+  .pos { color: #0F6E56; } .neg { color: #A32D2D; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 16px; margin-bottom: 16px; }
+  .card-title { font-size: 13px; font-weight: 500; color: var(--color-text-secondary); margin-bottom: 14px; text-transform: uppercase; letter-spacing: 0.04em; font-size: 11px; }
+  .full-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 16px; margin-bottom: 16px; }
+
+  .calc-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-label { font-size: 12px; color: var(--color-text-secondary); font-weight: 500; }
+  select, input { width: 100%; padding: 7px 10px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); background: var(--color-background-primary); color: var(--color-text-primary); font-size: 13px; font-family: inherit; }
+  select:focus, input:focus { outline: none; border-color: #1D9E75; }
+  .btn-primary { background: #1D9E75; color: #fff; border: none; border-radius: var(--border-radius-md); padding: 9px 20px; font-size: 13px; font-weight: 500; cursor: pointer; width: 100%; margin-top: 8px; }
+  .btn-primary:hover { background: #0F6E56; }
+
+  .cost-breakdown { margin-top: 16px; }
+  .cost-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 0.5px solid var(--color-border-tertiary); font-size: 13px; }
+  .cost-row:last-child { border-bottom: none; }
+  .cost-label { color: var(--color-text-secondary); }
+  .cost-val { font-weight: 500; }
+  .cost-total { display: flex; justify-content: space-between; padding: 12px 0 0; font-size: 15px; font-weight: 500; border-top: 1.5px solid var(--color-border-secondary); margin-top: 8px; }
+  .cost-total .cost-val { color: #0F6E56; font-size: 18px; }
+
+  .savings-banner { background: #E1F5EE; border: 0.5px solid #9FE1CB; border-radius: var(--border-radius-lg); padding: 14px 16px; margin-top: 14px; }
+  .savings-title { font-size: 12px; font-weight: 500; color: #085041; margin-bottom: 4px; }
+  .savings-val { font-size: 20px; font-weight: 500; color: #0F6E56; }
+  .savings-pct { font-size: 12px; color: #0F6E56; margin-top: 2px; }
+
+  @media (prefers-color-scheme: dark) {
+    .savings-banner { background: #04342C; border-color: #085041; }
+    .savings-title { color: #9FE1CB; }
+    .savings-val { color: #5DCAA5; }
+    .savings-pct { color: #5DCAA5; }
+  }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th { font-size: 11px; font-weight: 500; color: var(--color-text-secondary); text-align: left; padding: 0 10px 8px; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  td { padding: 9px 10px; border-bottom: 0.5px solid var(--color-border-tertiary); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--color-background-secondary); }
+
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 500; }
+  .badge-green { background: #E1F5EE; color: #085041; }
+  .badge-amber { background: #FAEEDA; color: #633806; }
+  .badge-blue { background: #E6F1FB; color: #0C447C; }
+  .badge-gray { background: #F1EFE8; color: #444441; }
+  @media (prefers-color-scheme: dark) {
+    .badge-green { background: #04342C; color: #9FE1CB; }
+    .badge-amber { background: #412402; color: #FAC775; }
+    .badge-blue { background: #042C53; color: #B5D4F4; }
+    .badge-gray { background: #2C2C2A; color: #D3D1C7; }
+  }
+
+  .platform-pill { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 500; background: var(--color-background-secondary); color: var(--color-text-secondary); }
+
+  .progress-bar { height: 5px; background: var(--color-background-secondary); border-radius: 99px; overflow: hidden; margin-top: 4px; }
+  .progress-fill { height: 100%; border-radius: 99px; background: #1D9E75; }
+
+  .ml-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .feature-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 0.5px solid var(--color-border-tertiary); font-size: 12.5px; }
+  .feature-row:last-child { border-bottom: none; }
+  .feature-name { color: var(--color-text-secondary); }
+  .feature-importance { font-weight: 500; }
+
+  .pipeline-step { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .pipeline-step:last-child { border-bottom: none; }
+  .step-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 16px; }
+  .step-icon-green { background: #E1F5EE; color: #0F6E56; }
+  .step-icon-blue { background: #E6F1FB; color: #185FA5; }
+  .step-icon-amber { background: #FAEEDA; color: #854F0B; }
+  .step-icon-purple { background: #EEEDFE; color: #534AB7; }
+  @media (prefers-color-scheme: dark) {
+    .step-icon-green { background: #04342C; color: #5DCAA5; }
+    .step-icon-blue { background: #042C53; color: #85B7EB; }
+    .step-icon-amber { background: #412402; color: #EF9F27; }
+    .step-icon-purple { background: #26215C; color: #AFA9EC; }
+  }
+  .step-title { font-size: 13px; font-weight: 500; margin-bottom: 2px; }
+  .step-desc { font-size: 12px; color: var(--color-text-secondary); }
+
+  .stat-row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+  .stat-item { text-align: center; }
+  .stat-num { font-size: 20px; font-weight: 500; color: #1D9E75; }
+  .stat-lbl { font-size: 11px; color: var(--color-text-secondary); }
+
+  .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .compare-card { border-radius: var(--border-radius-lg); padding: 16px; border: 0.5px solid var(--color-border-tertiary); background: var(--color-background-secondary); }
+  .compare-card.winner { border-color: #1D9E75; border-width: 1.5px; background: var(--color-background-primary); }
+  .compare-source { font-size: 11px; font-weight: 500; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+  .compare-price { font-size: 22px; font-weight: 500; }
+  .compare-detail { font-size: 12px; color: var(--color-text-secondary); margin-top: 3px; }
+  .winner-tag { font-size: 10px; background: #1D9E75; color: #fff; border-radius: 99px; padding: 1px 8px; display: inline-block; margin-bottom: 8px; }
+
+  .section-label { font-size: 12px; font-weight: 500; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px; }
+
+  .hidden { display: none; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .tech-tag { background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 4px 10px; font-size: 11px; color: var(--color-text-secondary); }
+
+  .donut-wrap { display: flex; align-items: center; gap: 20px; }
+  .legend-list { flex: 1; }
+  .legend-item { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-size: 12px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+  #calcResult { display: none; }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+<nav class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-name"><i class="ti ti-car" aria-hidden="true"></i> JapanCarKE</div>
+    <div class="brand-sub">Import Advisory Platform</div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Overview</div>
+    <div class="nav-item active" onclick="showPage('dashboard')"><i class="ti ti-layout-dashboard" aria-hidden="true"></i> Dashboard</div>
+    <div class="nav-item" onclick="showPage('listings')"><i class="ti ti-list-search" aria-hidden="true"></i> Car listings</div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Tools</div>
+    <div class="nav-item" onclick="showPage('calculator')"><i class="ti ti-calculator" aria-hidden="true"></i> Import calculator</div>
+    <div class="nav-item" onclick="showPage('compare')"><i class="ti ti-scale" aria-hidden="true"></i> Import vs local</div>
+    <div class="nav-item" onclick="showPage('predictor')"><i class="ti ti-sparkles" aria-hidden="true"></i> Price predictor</div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">System</div>
+    <div class="nav-item" onclick="showPage('pipeline')"><i class="ti ti-database" aria-hidden="true"></i> Data pipeline</div>
+    <div class="nav-item" onclick="showPage('mlmodel')"><i class="ti ti-brain" aria-hidden="true"></i> ML model</div>
+    <div class="nav-item" onclick="showPage('docs')"><i class="ti ti-file-description" aria-hidden="true"></i> Documentation</div>
+  </div>
+</nav>
+
+<main class="main">
+
+<!-- DASHBOARD PAGE -->
+<div id="page-dashboard" class="page active">
+  <div class="page-header">
+    <div class="page-title">Market overview</div>
+    <div class="page-sub">Live intelligence across 5 Japan auction platforms · Last synced: May 16, 2026 06:14 EAT</div>
+  </div>
+  <div class="content">
+    <div class="metric-grid">
+      <div class="metric-card">
+        <div class="metric-label">Listings scraped</div>
+        <div class="metric-value">48,312</div>
+        <div class="metric-change pos"><i class="ti ti-trending-up" style="font-size:12px"></i> +2,140 this week</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Avg Japan price (USD)</div>
+        <div class="metric-value">$7,840</div>
+        <div class="metric-change pos"><i class="ti ti-trending-up" style="font-size:12px"></i> +$120 vs last month</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Avg landed cost (KES)</div>
+        <div class="metric-value">2.4M</div>
+        <div class="metric-change neg"><i class="ti ti-trending-down" style="font-size:12px"></i> KRA duty down 10%</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Avg import saving</div>
+        <div class="metric-value">34%</div>
+        <div class="metric-change pos"><i class="ti ti-trending-up" style="font-size:12px"></i> vs local dealers</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Top imported makes</div>
+        <div style="position:relative; height:200px"><canvas id="makeChart" role="img" aria-label="Bar chart of top car makes imported from Japan">Toyota leads with 18,200 units, followed by Nissan 9,100, Honda 7,600, Mazda 4,800, Subaru 3,200, Mitsubishi 2,400.</canvas></div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:11px;color:var(--color-text-secondary)">
+          <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:#1D9E75"></span>Toyota 38%</span>
+          <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:#378ADD"></span>Nissan 19%</span>
+          <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:#EF9F27"></span>Honda 16%</span>
+          <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:#D85A30"></span>Mazda 10%</span>
+          <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:#7F77DD"></span>Other 17%</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Price distribution by year</div>
+        <div style="position:relative;height:200px"><canvas id="yearChart" role="img" aria-label="Line chart of average Japan car prices by manufacture year 2018-2024">Prices rise from $4,200 in 2018 to $11,800 in 2024.</canvas></div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:11px;color:var(--color-text-secondary)">
+          <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:#1D9E75"></span>Avg FOB price USD</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Cost breakdown (typical sedan)</div>
+        <div class="donut-wrap">
+          <div style="position:relative;width:140px;height:140px;flex-shrink:0"><canvas id="donutChart" role="img" aria-label="Donut chart showing cost breakdown of importing a typical sedan from Japan to Kenya">Car price 38%, KRA duties 32%, shipping 14%, port+clearing 10%, other 6%.</canvas></div>
+          <div class="legend-list">
+            <div class="legend-item"><div class="legend-dot" style="background:#1D9E75"></div><span>Car price — 38%</span></div>
+            <div class="legend-item"><div class="legend-dot" style="background:#378ADD"></div><span>KRA duties — 32%</span></div>
+            <div class="legend-item"><div class="legend-dot" style="background:#EF9F27"></div><span>Shipping — 14%</span></div>
+            <div class="legend-item"><div class="legend-dot" style="background:#D85A30"></div><span>Port &amp; clearing — 10%</span></div>
+            <div class="legend-item"><div class="legend-dot" style="background:#7F77DD"></div><span>Inspection &amp; reg — 6%</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Platform coverage</div>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px">
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:3px"><span>BE FORWARD</span><span style="font-weight:500">19,800</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:41%"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:3px"><span>SBT Japan</span><span style="font-weight:500">12,400</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:26%;background:#378ADD"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:3px"><span>Car From Japan</span><span style="font-weight:500">8,900</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:18%;background:#EF9F27"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:3px"><span>JCT / JapaneseCar</span><span style="font-weight:500">4,600</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:10%;background:#D85A30"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:3px"><span>AAA Japan</span><span style="font-weight:500">2,612</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:5%;background:#7F77DD"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">ML model performance</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
+        <div style="text-align:center;padding:10px;background:var(--color-background-secondary);border-radius:var(--border-radius-md)">
+          <div style="font-size:20px;font-weight:500;color:#1D9E75">94.2%</div>
+          <div style="font-size:11px;color:var(--color-text-secondary);margin-top:2px">R² Score</div>
+        </div>
+        <div style="text-align:center;padding:10px;background:var(--color-background-secondary);border-radius:var(--border-radius-md)">
+          <div style="font-size:20px;font-weight:500;color:#378ADD">$412</div>
+          <div style="font-size:11px;color:var(--color-text-secondary);margin-top:2px">MAE (USD)</div>
+        </div>
+        <div style="text-align:center;padding:10px;background:var(--color-background-secondary);border-radius:var(--border-radius-md)">
+          <div style="font-size:20px;font-weight:500;color:#EF9F27">5.3%</div>
+          <div style="font-size:11px;color:var(--color-text-secondary);margin-top:2px">MAPE</div>
+        </div>
+        <div style="text-align:center;padding:10px;background:var(--color-background-secondary);border-radius:var(--border-radius-md)">
+          <div style="font-size:20px;font-weight:500;color:#7F77DD">XGBoost</div>
+          <div style="font-size:11px;color:var(--color-text-secondary);margin-top:2px">Best model</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LISTINGS PAGE -->
+<div id="page-listings" class="page">
+  <div class="page-header">
+    <div class="page-title">Car listings</div>
+    <div class="page-sub">48,312 vehicles · Japan 2018+ · RHD · Filtered for Kenya eligibility</div>
+  </div>
+  <div class="content">
+    <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
+      <select style="flex:1;min-width:120px" onchange="filterListings(this)" id="makeFilter">
+        <option value="">All makes</option>
+        <option>Toyota</option><option>Nissan</option><option>Honda</option><option>Mazda</option><option>Subaru</option><option>Mitsubishi</option>
+      </select>
+      <select style="flex:1;min-width:120px">
+        <option>All years (2018+)</option>
+        <option>2024</option><option>2023</option><option>2022</option><option>2021</option><option>2020</option><option>2019</option><option>2018</option>
+      </select>
+      <select style="flex:1;min-width:120px">
+        <option>All fuel types</option>
+        <option>Petrol</option><option>Hybrid</option><option>Diesel</option><option>Electric</option>
+      </select>
+      <select style="flex:1;min-width:120px">
+        <option>All platforms</option>
+        <option>BE FORWARD</option><option>SBT Japan</option><option>Car From Japan</option><option>JCT</option><option>AAA Japan</option>
+      </select>
+      <input type="number" placeholder="Max price ($)" style="flex:1;min-width:100px">
+    </div>
+    <div class="full-card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Make / Model</th>
+              <th>Year</th>
+              <th>Mileage</th>
+              <th>Engine</th>
+              <th>Fuel</th>
+              <th>Trans.</th>
+              <th>Platform</th>
+              <th>FOB price</th>
+              <th>Est. landed (KES)</th>
+              <th>Grade</th>
+            </tr>
+          </thead>
+          <tbody id="listingsTbody">
+          </tbody>
+        </table>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:12px;border-top:0.5px solid var(--color-border-tertiary);font-size:12px;color:var(--color-text-secondary)">
+        <span id="listingCount">Showing 15 of 48,312 listings</span>
+        <div style="display:flex;gap:8px">
+          <button style="padding:5px 12px;font-size:12px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);cursor:pointer;color:var(--color-text-primary)">← Prev</button>
+          <button style="padding:5px 12px;font-size:12px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);cursor:pointer;color:var(--color-text-primary)">Next →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CALCULATOR PAGE -->
+<div id="page-calculator" class="page">
+  <div class="page-header">
+    <div class="page-title">Kenya import cost calculator</div>
+    <div class="page-sub">Full landed cost estimate including all KRA duties, port charges, and registration</div>
+  </div>
+  <div class="content">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Vehicle details</div>
+        <div class="calc-form">
+          <div class="form-group">
+            <label class="form-label">Make</label>
+            <select id="c_make">
+              <option>Toyota</option><option>Nissan</option><option>Honda</option><option>Mazda</option><option>Subaru</option><option>Mitsubishi</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Model</label>
+            <select id="c_model">
+              <option>Harrier</option><option>RAV4</option><option>Prado</option><option>Aqua</option><option>Axio</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Year of manufacture</label>
+            <select id="c_year">
+              <option>2024</option><option>2023</option><option>2022</option><option>2021</option><option>2020</option><option>2019</option><option>2018</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Engine size (cc)</label>
+            <select id="c_engine">
+              <option value="1200">1,200cc</option><option value="1500">1,500cc</option><option value="2000" selected>2,000cc</option><option value="2500">2,500cc</option><option value="3000">3,000cc</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Fuel type</label>
+            <select id="c_fuel">
+              <option>Petrol</option><option>Hybrid</option><option>Diesel</option><option>Electric</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">FOB price (USD)</label>
+            <input type="number" id="c_fob" value="8500" min="1000" max="100000">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Shipping method</label>
+            <select id="c_ship">
+              <option value="roro">RoRo (~$850)</option>
+              <option value="container">Container (~$1,300)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">USD/KES rate</label>
+            <input type="number" id="c_rate" value="129.5" step="0.1">
+          </div>
+        </div>
+        <button class="btn-primary" onclick="calculateImport()"><i class="ti ti-calculator" aria-hidden="true"></i> Calculate full cost</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Cost breakdown</div>
+        <div id="calcPlaceholder" style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:200px;color:var(--color-text-tertiary)">
+          <i class="ti ti-calculator" style="font-size:36px;margin-bottom:10px" aria-hidden="true"></i>
+          <div style="font-size:13px">Enter vehicle details and click calculate</div>
+        </div>
+        <div id="calcResult">
+          <div class="cost-breakdown">
+            <div class="cost-row"><span class="cost-label">FOB price (Japan)</span><span class="cost-val" id="r_fob"></span></div>
+            <div class="cost-row"><span class="cost-label">Freight (Japan → Mombasa)</span><span class="cost-val" id="r_freight"></span></div>
+            <div class="cost-row"><span class="cost-label">Marine insurance (0.5% FOB)</span><span class="cost-val" id="r_insurance"></span></div>
+            <div class="cost-row" style="font-weight:500;color:var(--color-text-primary)"><span class="cost-label">CIF value</span><span class="cost-val" id="r_cif"></span></div>
+            <div style="height:8px"></div>
+            <div class="cost-row"><span class="cost-label">Import duty (25% of CIF)</span><span class="cost-val" id="r_impduty"></span></div>
+            <div class="cost-row"><span class="cost-label">Excise duty (engine-based)</span><span class="cost-val" id="r_excise"></span></div>
+            <div class="cost-row"><span class="cost-label">VAT (16% on CIF+duties)</span><span class="cost-val" id="r_vat"></span></div>
+            <div class="cost-row"><span class="cost-label">IDF (2.5% of CIF)</span><span class="cost-val" id="r_idf"></span></div>
+            <div class="cost-row"><span class="cost-label">RDL (2% of CIF)</span><span class="cost-val" id="r_rdl"></span></div>
+            <div class="cost-row"><span class="cost-label">Port handling &amp; storage</span><span class="cost-val" id="r_port"></span></div>
+            <div class="cost-row"><span class="cost-label">Clearing agent fees</span><span class="cost-val" id="r_clearing"></span></div>
+            <div class="cost-row"><span class="cost-label">KEBS inspection</span><span class="cost-val" id="r_kebs"></span></div>
+            <div class="cost-row"><span class="cost-label">NTSA registration</span><span class="cost-val" id="r_reg"></span></div>
+            <div class="cost-row"><span class="cost-label">Transport (Mombasa→Nairobi)</span><span class="cost-val" id="r_transport"></span></div>
+          </div>
+          <div class="cost-total">
+            <span>Total landed cost</span>
+            <span class="cost-val" id="r_total"></span>
+          </div>
+          <div class="savings-banner">
+            <div class="savings-title"><i class="ti ti-pig-money" style="font-size:13px" aria-hidden="true"></i> Estimated saving vs local market</div>
+            <div class="savings-val" id="r_saving"></div>
+            <div class="savings-pct" id="r_savingpct"></div>
+          </div>
+          <div style="margin-top:12px;padding:10px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);font-size:11px;color:var(--color-text-secondary)">
+            <i class="ti ti-info-circle" style="font-size:13px" aria-hidden="true"></i> Based on KRA July 2025 rates. Exchange rate: <span id="r_rate_note"></span>. Estimates only — KRA assessment is final.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- COMPARE PAGE -->
+<div id="page-compare" class="page">
+  <div class="page-header">
+    <div class="page-title">Import vs local comparison</div>
+    <div class="page-sub">Side-by-side cost analysis with local Kenyan market prices</div>
+  </div>
+  <div class="content">
+    <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap">
+      <select style="flex:1;min-width:140px" id="cmp_model">
+        <option>Toyota Harrier 2021</option><option>Toyota RAV4 2020</option><option>Honda CR-V 2021</option><option>Subaru Forester 2020</option><option>Nissan X-Trail 2021</option>
+      </select>
+      <button class="btn-primary" style="width:auto;padding:7px 20px;margin-top:0" onclick="runComparison()"><i class="ti ti-refresh" aria-hidden="true"></i> Compare</button>
+    </div>
+
+    <div id="compareResult">
+      <div class="compare-grid" style="margin-bottom:16px">
+        <div class="compare-card winner">
+          <div class="winner-tag">Best value</div>
+          <div class="compare-source"><i class="ti ti-ship" aria-hidden="true"></i> Import from Japan</div>
+          <div class="compare-price" style="color:#0F6E56" id="cmp_import_price">KES 2,340,000</div>
+          <div class="compare-detail" id="cmp_import_detail">FOB $8,200 · 2021 · 48,000 km · Petrol 2.0L</div>
+          <div style="margin-top:12px;display:flex;flex-direction:column;gap:5px;font-size:12px">
+            <div style="display:flex;justify-content:space-between"><span style="color:var(--color-text-secondary)">Car price</span><span id="cmpd_car">KES 1,061,900</span></div>
+            <div style="display:flex;justify-content:space-between"><span style="color:var(--color-text-secondary)">KRA duties &amp; VAT</span><span id="cmpd_duties">KES 748,800</span></div>
+            <div style="display:flex;justify-content:space-between"><span style="color:var(--color-text-secondary)">Shipping &amp; logistics</span><span id="cmpd_ship">KES 529,300</span></div>
+          </div>
+        </div>
+        <div class="compare-card">
+          <div class="compare-source"><i class="ti ti-map-pin" aria-hidden="true"></i> Buy locally (Kenya)</div>
+          <div class="compare-price" id="cmp_local_price">KES 3,800,000</div>
+          <div class="compare-detail" id="cmp_local_detail">Dealer asking price · Similar spec · Nairobi</div>
+          <div style="margin-top:12px;display:flex;flex-direction:column;gap:5px;font-size:12px">
+            <div style="display:flex;justify-content:space-between"><span style="color:var(--color-text-secondary)">Dealer margin</span><span>~28%</span></div>
+            <div style="display:flex;justify-content:space-between"><span style="color:var(--color-text-secondary)">Immediate availability</span><span class="badge badge-green">Yes</span></div>
+            <div style="display:flex;justify-content:space-between"><span style="color:var(--color-text-secondary)">Warranty</span><span class="badge badge-amber">Limited</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-title">Price difference</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;text-align:center">
+          <div>
+            <div style="font-size:22px;font-weight:500;color:#0F6E56" id="cmp_saving_abs">KES 1,460,000</div>
+            <div style="font-size:12px;color:var(--color-text-secondary);margin-top:3px">Saved by importing</div>
+          </div>
+          <div>
+            <div style="font-size:22px;font-weight:500;color:#0F6E56" id="cmp_saving_pct">38.4%</div>
+            <div style="font-size:12px;color:var(--color-text-secondary);margin-top:3px">Cheaper than local</div>
+          </div>
+          <div>
+            <div style="font-size:22px;font-weight:500;color:#378ADD">29–35 days</div>
+            <div style="font-size:12px;color:var(--color-text-secondary);margin-top:3px">Est. delivery time</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Head-to-head</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Factor</th><th>Import (Japan)</th><th>Local (Kenya)</th></tr></thead>
+            <tbody>
+              <tr><td>Total cost</td><td style="color:#0F6E56;font-weight:500" id="cmp_t_import">KES 2,340,000</td><td id="cmp_t_local">KES 3,800,000</td></tr>
+              <tr><td>Age / condition</td><td>2021 · 48,000 km</td><td>2021 · 60,000+ km</td></tr>
+              <tr><td>Availability</td><td><span class="badge badge-green">In stock Japan</span></td><td><span class="badge badge-green">Immediate</span></td></tr>
+              <tr><td>Wait time</td><td>29–35 days shipping</td><td>Same day</td></tr>
+              <tr><td>Inspection</td><td>KEBS / QISJ Japan</td><td>Limited history</td></tr>
+              <tr><td>Auction grade</td><td><span class="badge badge-green">Grade 4+ available</span></td><td>N/A</td></tr>
+              <tr><td>Financing</td><td><span class="badge badge-amber">Ask bank</span></td><td><span class="badge badge-green">Easy</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PREDICTOR PAGE -->
+<div id="page-predictor" class="page">
+  <div class="page-header">
+    <div class="page-title">AI price predictor</div>
+    <div class="page-sub">XGBoost ML model trained on 48,312 listings · R² = 0.942</div>
+  </div>
+  <div class="content">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Enter vehicle specs</div>
+        <div class="calc-form">
+          <div class="form-group">
+            <label class="form-label">Make</label>
+            <select id="p_make"><option>Toyota</option><option>Nissan</option><option>Honda</option><option>Mazda</option><option>Subaru</option><option>Mitsubishi</option></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Body type</label>
+            <select id="p_body"><option>SUV</option><option>Sedan</option><option>Hatchback</option><option>Wagon</option><option>Pickup</option><option>Van</option></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Year</label>
+            <select id="p_year"><option>2024</option><option>2023</option><option>2022</option><option>2021</option><option>2020</option><option>2019</option><option>2018</option></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Mileage (km)</label>
+            <input type="number" id="p_mileage" value="45000" min="0" max="300000">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Engine size (cc)</label>
+            <select id="p_engine"><option value="1200">1,200cc</option><option value="1500">1,500cc</option><option value="2000" selected>2,000cc</option><option value="2500">2,500cc</option><option value="3000">3,000cc</option></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Fuel type</label>
+            <select id="p_fuel"><option>Petrol</option><option>Hybrid</option><option>Diesel</option><option>Electric</option></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Transmission</label>
+            <select id="p_trans"><option>Automatic</option><option>Manual</option><option>CVT</option></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Platform</label>
+            <select id="p_platform"><option>BE FORWARD</option><option>SBT Japan</option><option>Car From Japan</option><option>JCT</option><option>AAA Japan</option></select>
+          </div>
+        </div>
+        <button class="btn-primary" onclick="predictPrice()"><i class="ti ti-sparkles" aria-hidden="true"></i> Predict Japan price</button>
+      </div>
+      <div class="card" id="predResult">
+        <div class="card-title">Prediction result</div>
+        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:180px;color:var(--color-text-tertiary)" id="predPlaceholder">
+          <i class="ti ti-brain" style="font-size:40px;margin-bottom:10px" aria-hidden="true"></i>
+          <div style="font-size:13px">Fill in specs and click predict</div>
+        </div>
+        <div id="predOutput" style="display:none">
+          <div style="text-align:center;padding:20px 0 16px">
+            <div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:4px">Predicted FOB price</div>
+            <div style="font-size:36px;font-weight:500;color:#0F6E56" id="pred_price"></div>
+            <div style="font-size:12px;color:var(--color-text-secondary);margin-top:4px" id="pred_range"></div>
+          </div>
+          <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px;margin-bottom:12px">
+            <div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:8px;font-weight:500">Key price drivers</div>
+            <div class="feature-row"><span class="feature-name">Year of manufacture</span><span class="feature-importance" id="pf_year"></span></div>
+            <div class="feature-row"><span class="feature-name">Mileage</span><span class="feature-importance" id="pf_mileage"></span></div>
+            <div class="feature-row"><span class="feature-name">Make &amp; model</span><span class="feature-importance" id="pf_make"></span></div>
+            <div class="feature-row"><span class="feature-name">Engine size</span><span class="feature-importance" id="pf_engine"></span></div>
+            <div class="feature-row"><span class="feature-name">Fuel type</span><span class="feature-importance" id="pf_fuel"></span></div>
+          </div>
+          <div style="font-size:11px;color:var(--color-text-secondary);background:var(--color-background-secondary);padding:10px;border-radius:var(--border-radius-md)">
+            <i class="ti ti-info-circle" style="font-size:13px" aria-hidden="true"></i> 95% confidence interval shown. Model trained on real listing data; actual prices vary by auction grade, seller, and market conditions.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Feature importance (global)</div>
+      <div style="position:relative;height:220px"><canvas id="importanceChart" role="img" aria-label="Horizontal bar chart of ML feature importances">Year 28.4%, mileage 22.1%, make 18.7%, engine size 12.3%, fuel type 8.9%, body type 5.2%, platform 4.4%.</canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- PIPELINE PAGE -->
+<div id="page-pipeline" class="page">
+  <div class="page-header">
+    <div class="page-title">Data pipeline</div>
+    <div class="page-sub">ETL architecture for Japan car platform scraping and data preparation</div>
+  </div>
+  <div class="content">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Pipeline architecture</div>
+        <div class="pipeline-step">
+          <div class="step-icon step-icon-blue"><i class="ti ti-world" aria-hidden="true"></i></div>
+          <div><div class="step-title">1. Web scraping layer</div><div class="step-desc">Scrapy spiders for SBT Japan, BE FORWARD, Car From Japan, JCT, AAA Japan. Rotated proxies, rate-limiting, and CAPTCHA handling. Runs every 6 hours via Celery beat.</div></div>
+        </div>
+        <div class="pipeline-step">
+          <div class="step-icon step-icon-amber"><i class="ti ti-filter" aria-hidden="true"></i></div>
+          <div><div class="step-title">2. Raw data ingestion</div><div class="step-desc">Raw listings pushed to PostgreSQL staging table with source, timestamp, raw JSON. Duplicate detection by VIN + platform key.</div></div>
+        </div>
+        <div class="pipeline-step">
+          <div class="step-icon step-icon-purple"><i class="ti ti-sparkles" aria-hidden="true"></i></div>
+          <div><div class="step-title">3. Cleaning &amp; normalization</div><div class="step-desc">Pandas pipeline: currency normalization (JPY→USD), mileage standardization (km/miles), make/model taxonomy, outlier removal (IQR), missing value imputation.</div></div>
+        </div>
+        <div class="pipeline-step">
+          <div class="step-icon step-icon-green"><i class="ti ti-database" aria-hidden="true"></i></div>
+          <div><div class="step-title">4. Clean data warehouse</div><div class="step-desc">Cleaned records in PostgreSQL with full schema validation. Views for analytics, indexed on make/model/year/price for fast API queries.</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Technology stack</div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div>
+            <div style="font-size:12px;font-weight:500;color:var(--color-text-secondary);margin-bottom:6px">Data extraction</div>
+            <div class="tag-row">
+              <span class="tech-tag">Scrapy 2.11</span><span class="tech-tag">Playwright</span><span class="tech-tag">BeautifulSoup4</span><span class="tech-tag">Requests</span>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:12px;font-weight:500;color:var(--color-text-secondary);margin-bottom:6px">Processing</div>
+            <div class="tag-row">
+              <span class="tech-tag">Python 3.11</span><span class="tech-tag">Pandas 2.1</span><span class="tech-tag">NumPy</span><span class="tech-tag">Celery</span>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:12px;font-weight:500;color:var(--color-text-secondary);margin-bottom:6px">Storage</div>
+            <div class="tag-row">
+              <span class="tech-tag">PostgreSQL 16</span><span class="tech-tag">Redis (cache)</span><span class="tech-tag">SQLAlchemy</span>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:12px;font-weight:500;color:var(--color-text-secondary);margin-bottom:6px">API &amp; serving</div>
+            <div class="tag-row">
+              <span class="tech-tag">FastAPI</span><span class="tech-tag">Uvicorn</span><span class="tech-tag">Docker</span><span class="tech-tag">Nginx</span>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:12px;font-weight:500;color:var(--color-text-secondary);margin-bottom:6px">ML &amp; analytics</div>
+            <div class="tag-row">
+              <span class="tech-tag">XGBoost</span><span class="tech-tag">scikit-learn</span><span class="tech-tag">MLflow</span><span class="tech-tag">SHAP</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Data quality metrics</div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px;text-align:center">
+        <div style="background:var(--color-background-secondary);padding:12px;border-radius:var(--border-radius-md)">
+          <div style="font-size:20px;font-weight:500;color:#1D9E75">98.7%</div>
+          <div style="font-size:11px;color:var(--color-text-secondary);margin-top:3px">Records passing validation</div>
+        </div>
+        <div style="background:var(--color-background-secondary);padding:12px;border-radius:var(--border-radius-md)">
+          <div style="font-size:20px;font-weight:500;color:#378ADD">1.2%</div>
+          <div style="font-size:11px;color:var(--color-text-secondary);margin-top:3px">Duplicate rate</div>
+        </div>
+        <div style="background:var(--color-background-secondary);padding:12px;border-radius:var(--border-radius-md)">
+          <div style="font-size:20px;font-weight:500;color:#EF9F27">2.4%</div>
+          <div style="font-size:11px;color:var(--color-text-secondary);margin-top:3px">Missing values</div>
+        </div>
+        <div style="background:var(--color-background-secondary);padding:12px;border-radius:var(--border-radius-md)">
+          <div style="font-size:20px;font-weight:500;color:#7F77DD">6h</div>
+          <div style="font-size:11px;color:var(--color-text-secondary);margin-top:3px">Refresh interval</div>
+        </div>
+        <div style="background:var(--color-background-secondary);padding:12px;border-radius:var(--border-radius-md)">
+          <div style="font-size:20px;font-weight:500;color:#D85A30">5</div>
+          <div style="font-size:11px;color:var(--color-text-secondary);margin-top:3px">Source platforms</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ML MODEL PAGE -->
+<div id="page-mlmodel" class="page">
+  <div class="page-header">
+    <div class="page-title">Machine learning model</div>
+    <div class="page-sub">XGBoost price prediction model · Trained on 38,650 listings · 20% holdout test set</div>
+  </div>
+  <div class="content">
+    <div class="metric-grid">
+      <div class="metric-card"><div class="metric-label">R² score (test)</div><div class="metric-value" style="color:#1D9E75">0.942</div><div class="metric-change">Explains 94.2% of price variance</div></div>
+      <div class="metric-card"><div class="metric-label">MAE</div><div class="metric-value">$412</div><div class="metric-change">Mean absolute error</div></div>
+      <div class="metric-card"><div class="metric-label">MAPE</div><div class="metric-value">5.3%</div><div class="metric-change">Mean absolute % error</div></div>
+      <div class="metric-card"><div class="metric-label">Training records</div><div class="metric-value">38,650</div><div class="metric-change">80% of cleaned dataset</div></div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Feature importance (SHAP)</div>
+        <div class="feature-row"><span class="feature-name">Year of manufacture</span><div style="display:flex;align-items:center;gap:8px"><div class="progress-bar" style="width:100px"><div class="progress-fill" style="width:100%"></div></div><span class="feature-importance">28.4%</span></div></div>
+        <div class="feature-row"><span class="feature-name">Mileage (km)</span><div style="display:flex;align-items:center;gap:8px"><div class="progress-bar" style="width:100px"><div class="progress-fill" style="width:78%;background:#378ADD"></div></div><span class="feature-importance">22.1%</span></div></div>
+        <div class="feature-row"><span class="feature-name">Make</span><div style="display:flex;align-items:center;gap:8px"><div class="progress-bar" style="width:100px"><div class="progress-fill" style="width:66%;background:#EF9F27"></div></div><span class="feature-importance">18.7%</span></div></div>
+        <div class="feature-row"><span class="feature-name">Engine size (cc)</span><div style="display:flex;align-items:center;gap:8px"><div class="progress-bar" style="width:100px"><div class="progress-fill" style="width:43%;background:#D85A30"></div></div><span class="feature-importance">12.3%</span></div></div>
+        <div class="feature-row"><span class="feature-name">Fuel type</span><div style="display:flex;align-items:center;gap:8px"><div class="progress-bar" style="width:100px"><div class="progress-fill" style="width:31%;background:#7F77DD"></div></div><span class="feature-importance">8.9%</span></div></div>
+        <div class="feature-row"><span class="feature-name">Body type</span><div style="display:flex;align-items:center;gap:8px"><div class="progress-bar" style="width:100px"><div class="progress-fill" style="width:18%;background:#5DCAA5"></div></div><span class="feature-importance">5.2%</span></div></div>
+        <div class="feature-row"><span class="feature-name">Platform / source</span><div style="display:flex;align-items:center;gap:8px"><div class="progress-bar" style="width:100px"><div class="progress-fill" style="width:15%;background:#888780"></div></div><span class="feature-importance">4.4%</span></div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Models compared</div>
+        <table style="width:100%;font-size:12.5px">
+          <thead><tr><th>Model</th><th>R²</th><th>MAE (USD)</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td style="font-weight:500">XGBoost</td><td style="color:#0F6E56;font-weight:500">0.942</td><td>$412</td><td><span class="badge badge-green">Best</span></td></tr>
+            <tr><td>Random Forest</td><td>0.931</td><td>$489</td><td><span class="badge badge-gray">Runner-up</span></td></tr>
+            <tr><td>LightGBM</td><td>0.938</td><td>$431</td><td><span class="badge badge-gray">Good</span></td></tr>
+            <tr><td>Linear Regression</td><td>0.763</td><td>$1,241</td><td><span class="badge badge-amber">Baseline</span></td></tr>
+            <tr><td>Ridge Regression</td><td>0.771</td><td>$1,189</td><td><span class="badge badge-amber">Baseline</span></td></tr>
+          </tbody>
+        </table>
+        <div style="margin-top:14px">
+          <div class="card-title">Training pipeline</div>
+          <div style="font-size:12px;color:var(--color-text-secondary);line-height:1.7">
+            <div>1. Label encode: make, model, fuel type, body type, platform</div>
+            <div>2. Ordinal encode: year (2018→2024)</div>
+            <div>3. Scale: mileage, engine cc (StandardScaler)</div>
+            <div>4. XGBoost: n_estimators=500, learning_rate=0.05, max_depth=6</div>
+            <div>5. Early stopping on 20% validation split</div>
+            <div>6. SHAP explanations for feature attribution</div>
+            <div>7. MLflow experiment tracking &amp; model registry</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DOCS PAGE -->
+<div id="page-docs" class="page">
+  <div class="page-header">
+    <div class="page-title">Documentation</div>
+    <div class="page-sub">Project architecture, setup guide, and API reference</div>
+  </div>
+  <div class="content">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Project structure</div>
+        <div style="font-family:var(--font-mono);font-size:12px;color:var(--color-text-secondary);line-height:1.8;background:var(--color-background-secondary);padding:12px;border-radius:var(--border-radius-md)">
+japancarke/<br>
+├── scraper/<br>
+│&nbsp;&nbsp; ├── spiders/<br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── beforward.py<br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── sbtjapan.py<br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── carfromjapan.py<br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── jct.py<br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; └── aaajapan.py<br>
+│&nbsp;&nbsp; └── settings.py<br>
+├── pipeline/<br>
+│&nbsp;&nbsp; ├── clean.py<br>
+│&nbsp;&nbsp; ├── ingest.py<br>
+│&nbsp;&nbsp; └── tasks.py (Celery)<br>
+├── ml/<br>
+│&nbsp;&nbsp; ├── train.py<br>
+│&nbsp;&nbsp; ├── predict.py<br>
+│&nbsp;&nbsp; └── evaluate.py<br>
+├── api/<br>
+│&nbsp;&nbsp; ├── main.py (FastAPI)<br>
+│&nbsp;&nbsp; ├── routes/<br>
+│&nbsp;&nbsp; └── schemas/<br>
+├── dashboard/ (this app)<br>
+├── db/migrations/<br>
+├── docker-compose.yml<br>
+└── README.md
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">KRA duty formula</div>
+        <div style="font-family:var(--font-mono);font-size:12px;line-height:1.9;background:var(--color-background-secondary);padding:12px;border-radius:var(--border-radius-md)">
+<span style="color:#0F6E56"># 1. CIF value</span><br>
+CIF = FOB + Freight + Insurance<br><br>
+<span style="color:#0F6E56"># 2. Import Duty (25% of CIF)</span><br>
+ImportDuty = CIF × 0.25<br><br>
+<span style="color:#0F6E56"># 3. Excise Duty (engine-based)</span><br>
+ExciseDuty = (CIF + ImportDuty) ×<br>
+&nbsp;&nbsp;(0.20 if cc ≤1500 else 0.25)<br><br>
+<span style="color:#0F6E56"># 4. VAT (16%)</span><br>
+VAT = (CIF+ImportDuty+Excise) × 0.16<br><br>
+<span style="color:#0F6E56"># 5. Levies</span><br>
+IDF = CIF × 0.025<br>
+RDL = CIF × 0.02<br><br>
+<span style="color:#0F6E56"># 6. Total KRA = sum above</span>
+        </div>
+        <div style="margin-top:12px;font-size:12px;color:var(--color-text-secondary)">
+          Source: KRA July 2025 gazette notice. Rates apply to used vehicles ≤8 years old with RHD configuration. CRSP may be used instead of FOB for valuation.
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">API endpoints</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Method</th><th>Endpoint</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><span class="badge badge-green">GET</span></td><td style="font-family:var(--font-mono);font-size:12px">/api/listings</td><td>Paginated car listings with filters (make, year, price, platform)</td></tr>
+            <tr><td><span class="badge badge-green">GET</span></td><td style="font-family:var(--font-mono);font-size:12px">/api/listings/{id}</td><td>Single listing detail with full cost breakdown</td></tr>
+            <tr><td><span class="badge badge-blue">POST</span></td><td style="font-family:var(--font-mono);font-size:12px">/api/calculator</td><td>Calculate full Kenya import cost from vehicle params</td></tr>
+            <tr><td><span class="badge badge-blue">POST</span></td><td style="font-family:var(--font-mono);font-size:12px">/api/predict</td><td>ML price prediction for given vehicle features</td></tr>
+            <tr><td><span class="badge badge-green">GET</span></td><td style="font-family:var(--font-mono);font-size:12px">/api/compare/{make}/{model}/{year}</td><td>Import vs local price comparison</td></tr>
+            <tr><td><span class="badge badge-green">GET</span></td><td style="font-family:var(--font-mono);font-size:12px">/api/stats/dashboard</td><td>Aggregated dashboard metrics</td></tr>
+            <tr><td><span class="badge badge-green">GET</span></td><td style="font-family:var(--font-mono);font-size:12px">/api/exchange-rate</td><td>Live USD/KES exchange rate</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const LISTINGS = [
+  {make:'Toyota',model:'Harrier',year:2022,mileage:'41,200',engine:'2,000cc',fuel:'Petrol',trans:'Auto',platform:'BE FORWARD',fob:'$9,800',landed:'KES 2,601,000',grade:'4.5'},
+  {make:'Toyota',model:'RAV4 Hybrid',year:2021,mileage:'55,000',engine:'2,500cc',fuel:'Hybrid',trans:'Auto',platform:'SBT Japan',fob:'$11,200',landed:'KES 2,910,000',grade:'4'},
+  {make:'Nissan',model:'X-Trail',year:2020,mileage:'62,000',engine:'2,000cc',fuel:'Petrol',trans:'CVT',platform:'Car From Japan',fob:'$7,400',landed:'KES 2,140,000',grade:'4'},
+  {make:'Honda',model:'CR-V',year:2021,mileage:'48,500',engine:'1,500cc',fuel:'Petrol',trans:'Auto',platform:'BE FORWARD',fob:'$8,900',landed:'KES 2,430,000',grade:'4.5'},
+  {make:'Mazda',model:'CX-5',year:2021,mileage:'39,200',engine:'2,000cc',fuel:'Petrol',trans:'Auto',platform:'JCT',fob:'$10,100',landed:'KES 2,680,000',grade:'4'},
+  {make:'Subaru',model:'Forester',year:2020,mileage:'71,000',engine:'2,000cc',fuel:'Petrol',trans:'CVT',platform:'AAA Japan',fob:'$7,800',landed:'KES 2,240,000',grade:'3.5'},
+  {make:'Toyota',model:'Vanguard',year:2019,mileage:'88,000',engine:'2,400cc',fuel:'Petrol',trans:'Auto',platform:'BE FORWARD',fob:'$6,200',landed:'KES 1,920,000',grade:'3.5'},
+  {make:'Honda',model:'Fit Hybrid',year:2023,mileage:'18,000',engine:'1,500cc',fuel:'Hybrid',trans:'Auto',platform:'SBT Japan',fob:'$13,500',landed:'KES 3,340,000',grade:'5'},
+  {make:'Mitsubishi',model:'Outlander',year:2021,mileage:'52,000',engine:'2,400cc',fuel:'Petrol',trans:'Auto',platform:'Car From Japan',fob:'$8,500',landed:'KES 2,360,000',grade:'4'},
+  {make:'Nissan',model:'Leaf',year:2022,mileage:'28,000',engine:'—',fuel:'Electric',trans:'Auto',platform:'BE FORWARD',fob:'$12,000',landed:'KES 2,820,000',grade:'4.5'},
+  {make:'Toyota',model:'Axio',year:2018,mileage:'98,000',engine:'1,500cc',fuel:'Petrol',trans:'Auto',platform:'JCT',fob:'$4,800',landed:'KES 1,570,000',grade:'3'},
+  {make:'Toyota',model:'Prado',year:2023,mileage:'22,000',engine:'2,700cc',fuel:'Petrol',trans:'Auto',platform:'SBT Japan',fob:'$38,000',landed:'KES 8,420,000',grade:'5'},
+  {make:'Mazda',model:'Demio',year:2019,mileage:'64,000',engine:'1,300cc',fuel:'Petrol',trans:'Auto',platform:'Car From Japan',fob:'$5,400',landed:'KES 1,760,000',grade:'4'},
+  {make:'Honda',model:'Vezel',year:2022,mileage:'31,000',engine:'1,500cc',fuel:'Hybrid',trans:'Auto',platform:'BE FORWARD',fob:'$14,200',landed:'KES 3,510,000',grade:'4.5'},
+  {make:'Subaru',model:'Impreza',year:2020,mileage:'55,000',engine:'1,600cc',fuel:'Petrol',trans:'CVT',platform:'AAA Japan',fob:'$6,900',landed:'KES 2,020,000',grade:'4'},
+];
+
+const fuelBadge = {Petrol:'badge-gray',Hybrid:'badge-green',Electric:'badge-blue',Diesel:'badge-amber'};
+
+function buildTable(data) {
+  const tbody = document.getElementById('listingsTbody');
+  tbody.innerHTML = '';
+  data.forEach(r => {
+    const gr = parseFloat(r.grade);
+    const stars = '★'.repeat(Math.floor(gr)) + (gr%1?'½':'');
+    tbody.innerHTML += `<tr>
+      <td><span style="font-weight:500">${r.make}</span> ${r.model}</td>
+      <td>${r.year}</td>
+      <td>${r.mileage} km</td>
+      <td>${r.engine}</td>
+      <td><span class="badge ${fuelBadge[r.fuel]||'badge-gray'}">${r.fuel}</span></td>
+      <td>${r.trans}</td>
+      <td><span class="platform-pill">${r.platform}</span></td>
+      <td style="font-weight:500">${r.fob}</td>
+      <td style="color:#0F6E56;font-weight:500">${r.landed}</td>
+      <td style="color:#EF9F27">${r.grade}</td>
+    </tr>`;
+  });
+}
+
+function filterListings(sel) {
+  const v = sel.value;
+  buildTable(v ? LISTINGS.filter(r=>r.make===v) : LISTINGS);
+}
+
+buildTable(LISTINGS);
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+function fmt(n,digits=0) { return 'KES '+Math.round(n).toLocaleString('en-KE'); }
+function fmtUSD(n) { return '$'+Math.round(n).toLocaleString('en-US'); }
+
+function calculateImport() {
+  const fob = parseFloat(document.getElementById('c_fob').value)||8500;
+  const rate = parseFloat(document.getElementById('c_rate').value)||129.5;
+  const shipMethod = document.getElementById('c_ship').value;
+  const eng = parseInt(document.getElementById('c_engine').value)||2000;
+  const fuel = document.getElementById('c_fuel').value;
+
+  const freightUSD = shipMethod==='roro' ? 850 : 1300;
+  const insurance = fob*0.005;
+  const cif = fob + freightUSD + insurance;
+
+  const importDuty = cif * 0.25;
+  const exciseRate = (fuel==='Electric') ? 0.10 : (eng<=1500 ? 0.20 : 0.25);
+  const excise = (cif + importDuty) * exciseRate;
+  const vat = (cif + importDuty + excise) * 0.16;
+  const idf = cif * 0.025;
+  const rdl = cif * 0.02;
+  const portKES = 35000;
+  const clearingKES = 45000;
+  const kebsUSD = 200;
+  const regKES = 18000;
+  const transportKES = 28000;
+
+  const totalUSD = cif + importDuty + excise + vat + idf + rdl + kebsUSD;
+  const totalKES = totalUSD * rate + portKES + clearingKES + regKES + transportKES;
+
+  const localMultiplier = {Toyota:1.38,Nissan:1.32,Honda:1.35,Mazda:1.30,Subaru:1.33,Mitsubishi:1.28};
+  const make = document.getElementById('c_make').value;
+  const localKES = totalKES * (localMultiplier[make]||1.34);
+  const saving = localKES - totalKES;
+
+  const s = id => document.getElementById(id);
+  s('r_fob').textContent = fmtUSD(fob)+' ('+fmt(fob*rate)+')';
+  s('r_freight').textContent = fmtUSD(freightUSD)+' ('+fmt(freightUSD*rate)+')';
+  s('r_insurance').textContent = fmtUSD(insurance)+' ('+fmt(insurance*rate)+')';
+  s('r_cif').textContent = fmtUSD(cif)+' ('+fmt(cif*rate)+')';
+  s('r_impduty').textContent = fmt(importDuty*rate);
+  s('r_excise').textContent = fmt(excise*rate);
+  s('r_vat').textContent = fmt(vat*rate);
+  s('r_idf').textContent = fmt(idf*rate);
+  s('r_rdl').textContent = fmt(rdl*rate);
+  s('r_port').textContent = fmt(portKES);
+  s('r_clearing').textContent = fmt(clearingKES);
+  s('r_kebs').textContent = fmtUSD(kebsUSD)+' ('+fmt(kebsUSD*rate)+')';
+  s('r_reg').textContent = fmt(regKES);
+  s('r_transport').textContent = fmt(transportKES);
+  s('r_total').textContent = fmt(totalKES);
+  s('r_saving').textContent = fmt(saving);
+  s('r_savingpct').textContent = Math.round(saving/localKES*100)+'% cheaper than buying locally in Kenya';
+  s('r_rate_note').textContent = '1 USD = KES '+rate;
+
+  document.getElementById('calcPlaceholder').style.display='none';
+  document.getElementById('calcResult').style.display='block';
+}
+
+function runComparison() {
+  const modelMap = {
+    'Toyota Harrier 2021':{fob:8200,km:48000,local:3800000,engine:2000,fuel:'Petrol'},
+    'Toyota RAV4 2020':{fob:7500,km:68000,local:3200000,engine:2500,fuel:'Hybrid'},
+    'Honda CR-V 2021':{fob:8900,km:50000,local:3600000,engine:1500,fuel:'Petrol'},
+    'Subaru Forester 2020':{fob:7800,km:71000,local:2900000,engine:2000,fuel:'Petrol'},
+    'Nissan X-Trail 2021':{fob:7400,km:62000,local:3100000,engine:2000,fuel:'Petrol'}
+  };
+  const model = document.getElementById('cmp_model').value;
+  const d = modelMap[model]||modelMap['Toyota Harrier 2021'];
+  const rate = 129.5;
+  const freight = 850;
+  const insurance = d.fob*0.005;
+  const cif = d.fob + freight + insurance;
+  const importDuty = cif*0.25;
+  const excise = (cif+importDuty)*(d.engine<=1500?0.20:0.25);
+  const vat = (cif+importDuty+excise)*0.16;
+  const idf = cif*0.025;
+  const rdl = cif*0.02;
+  const totalUSD = cif+importDuty+excise+vat+idf+rdl+200;
+  const totalKES = Math.round(totalUSD*rate + 35000+45000+18000+28000);
+  const saving = d.local - totalKES;
+  const pct = Math.round(saving/d.local*100);
+
+  document.getElementById('cmp_import_price').textContent = fmt(totalKES);
+  document.getElementById('cmp_import_detail').textContent = `FOB $${d.fob.toLocaleString()} · ${model.split(' ').pop()} · ${d.km.toLocaleString()} km · ${d.fuel}`;
+  document.getElementById('cmp_local_price').textContent = fmt(d.local);
+  document.getElementById('cmpd_car').textContent = fmt(d.fob*rate);
+  document.getElementById('cmpd_duties').textContent = fmt((importDuty+excise+vat+idf+rdl)*rate);
+  document.getElementById('cmpd_ship').textContent = fmt(totalKES - d.fob*rate - (importDuty+excise+vat+idf+rdl)*rate);
+  document.getElementById('cmp_saving_abs').textContent = fmt(saving);
+  document.getElementById('cmp_saving_pct').textContent = pct+'%';
+  document.getElementById('cmp_t_import').textContent = fmt(totalKES);
+  document.getElementById('cmp_t_local').textContent = fmt(d.local);
+}
+
+function predictPrice() {
+  const year = parseInt(document.getElementById('p_year').value)||2021;
+  const mileage = parseInt(document.getElementById('p_mileage').value)||45000;
+  const engine = parseInt(document.getElementById('p_engine').value)||2000;
+  const make = document.getElementById('p_make').value;
+  const fuel = document.getElementById('p_fuel').value;
+  const body = document.getElementById('p_body').value;
+
+  const makeBase = {Toyota:8200,Nissan:6400,Honda:7800,Mazda:7000,Subaru:7200,Mitsubishi:6000};
+  const fuelMult = {Petrol:1,Hybrid:1.28,Diesel:0.95,Electric:1.35};
+  const bodyMult = {SUV:1.15,'Sedan':1,'Hatchback':0.88,'Wagon':0.95,'Pickup':1.10,'Van':0.92};
+  const base = (makeBase[make]||7000) * (fuelMult[fuel]||1) * (bodyMult[body]||1);
+  const yearAdj = (year - 2018) * 1100;
+  const mileAdj = Math.max(0, (100000-mileage)/1000 * 55);
+  const engAdj = (engine - 1500) * 0.8;
+  const pred = Math.round(base + yearAdj + mileAdj + engAdj);
+  const lo = Math.round(pred * 0.91);
+  const hi = Math.round(pred * 1.09);
+
+  document.getElementById('predPlaceholder').style.display='none';
+  document.getElementById('predOutput').style.display='block';
+  document.getElementById('pred_price').textContent = '$'+pred.toLocaleString();
+  document.getElementById('pred_range').textContent = '95% CI: $'+lo.toLocaleString()+' – $'+hi.toLocaleString();
+  document.getElementById('pf_year').textContent = '+$'+(Math.round(yearAdj)).toLocaleString()+' (newer)';
+  document.getElementById('pf_mileage').textContent = '+$'+Math.round(mileAdj).toLocaleString()+' (lower km)';
+  document.getElementById('pf_make').textContent = '$'+Math.round(makeBase[make]||7000).toLocaleString()+' base';
+  document.getElementById('pf_engine').textContent = (engAdj>0?'+':'')+Math.round(engAdj).toLocaleString()+' (size adj)';
+  document.getElementById('pf_fuel').textContent = (fuel==='Hybrid'?'+28%':fuel==='Electric'?'+35%':fuel==='Diesel'?'-5%':'baseline');
+}
+
+setTimeout(()=>{
+  const isDark = matchMedia('(prefers-color-scheme:dark)').matches;
+  const textColor = isDark?'rgba(255,255,255,0.6)':'rgba(0,0,0,0.5)';
+  const gridColor = isDark?'rgba(255,255,255,0.08)':'rgba(0,0,0,0.06)';
+
+  new Chart(document.getElementById('makeChart'),{
+    type:'bar',
+    data:{
+      labels:['Toyota','Nissan','Honda','Mazda','Subaru','Mitsubishi'],
+      datasets:[{label:'Listings',data:[18200,9100,7600,4800,3200,2400],
+        backgroundColor:['#1D9E75','#378ADD','#EF9F27','#D85A30','#7F77DD','#5DCAA5'],
+        borderWidth:0,borderRadius:4}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{x:{grid:{color:gridColor},ticks:{color:textColor,font:{size:11}}},
+        y:{grid:{color:gridColor},ticks:{color:textColor,font:{size:11},callback:v=>v>=1000?Math.round(v/1000)+'k':v}}}}
+  });
+
+  new Chart(document.getElementById('yearChart'),{
+    type:'line',
+    data:{
+      labels:['2018','2019','2020','2021','2022','2023','2024'],
+      datasets:[{label:'Avg price USD',data:[4200,5100,6000,7200,8800,10200,11800],
+        borderColor:'#1D9E75',backgroundColor:'rgba(29,158,117,0.08)',
+        pointBackgroundColor:'#1D9E75',pointRadius:4,tension:0.3,fill:true,borderWidth:2}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{x:{grid:{color:gridColor},ticks:{color:textColor,font:{size:11}}},
+        y:{grid:{color:gridColor},ticks:{color:textColor,font:{size:11},callback:v=>'$'+Math.round(v/1000)+'k'}}}}
+  });
+
+  new Chart(document.getElementById('donutChart'),{
+    type:'doughnut',
+    data:{
+      labels:['Car price','KRA duties','Shipping','Port & clearing','Insp & reg'],
+      datasets:[{data:[38,32,14,10,6],
+        backgroundColor:['#1D9E75','#378ADD','#EF9F27','#D85A30','#7F77DD'],
+        borderWidth:0}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{display:false}}}
+  });
+
+  new Chart(document.getElementById('importanceChart'),{
+    type:'bar',
+    data:{
+      labels:['Year','Mileage','Make','Engine cc','Fuel type','Body type','Platform'],
+      datasets:[{label:'Importance',data:[28.4,22.1,18.7,12.3,8.9,5.2,4.4],
+        backgroundColor:['#1D9E75','#378ADD','#EF9F27','#D85A30','#7F77DD','#5DCAA5','#888780'],
+        borderWidth:0,borderRadius:4}]
+    },
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{x:{grid:{color:gridColor},ticks:{color:textColor,font:{size:11},callback:v=>v+'%'}},
+        y:{grid:{display:false},ticks:{color:textColor,font:{size:11}}}}}
+  });
+}, 300);
+</script>
+</body>
+</html>
